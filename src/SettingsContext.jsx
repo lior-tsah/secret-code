@@ -15,7 +15,7 @@ function load() {
 export function SettingsProvider({ children }) {
   const saved = load();
   const [lang, setLang] = useState(saved.lang || 'en');
-  const [level, setLevel] = useState(saved.level ?? 0);
+  const [level, setLevel] = useState(saved.level ?? 1);
   const [best, setBest] = useState(saved.best || {}); // { [level]: fewest turns }
 
   useEffect(() => {
