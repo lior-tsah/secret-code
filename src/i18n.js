@@ -26,6 +26,7 @@ export const strings = {
     hit: 'Hit',
     eliminate: 'Rule out color',
     restore: 'Bring back color',
+    rotatePhone: 'Turn your phone upright to play',
 
     // Dialogs
     warningAlertTitle: 'Are you sure?',
@@ -90,6 +91,7 @@ export const strings = {
     secretLabel: 'הקוד הסודי',
     paletteHint: 'בחרו צבע — הוא ימלא את המשבצת המסומנת',
     pickFour: 'מלאו את 4 המשבצות בצבעים שונים',
+    rotatePhone: 'סובבו את הטלפון לאורך כדי לשחק',
     bull: 'בול',
     hit: 'פגיעה',
     eliminate: 'פסול צבע',

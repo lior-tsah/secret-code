@@ -15,7 +15,8 @@ npm run build:single # one self-contained index.html -> dist-single/
 
 The `dist/` build is an installable web app: home-screen icon, full-screen (no browser bars), works offline.
 
-1. `npm run build` and host `dist/` on any HTTPS static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages…). Paths are relative, so a sub-folder is fine.
+1. **GitHub Pages:** pushing to `main` builds and deploys automatically (`.github/workflows/deploy.yml`). One-time setup: repo *Settings → Pages → Source: GitHub Actions*. Don't copy `dist/` into the repo; the workflow builds it.
+   Any other HTTPS static host works too: `npm run build` and upload `dist/`. Paths are relative, so a sub-folder is fine.
 2. Open the URL on the phone:
    - **iPhone (Safari):** Share → *Add to Home Screen*
    - **Android (Chrome):** menu → *Install app*

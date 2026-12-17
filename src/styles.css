@@ -316,33 +316,107 @@ button:disabled { cursor: default; }
   .confetti { display: none; }
 }
 
-/* ---------- Mobile ---------- */
-@media (max-width: 760px) {
-  .app { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
-  .game { gap: 10px; }
-  .game__main { grid-template-columns: 1fr; gap: 10px; }
+/* ---------- Portrait only on phones ----------
+   A web page can't lock rotation (iOS ignores the manifest), so a phone held
+   sideways gets a "turn your phone" cover instead of the app. */
+.rotate { display: none; }
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    padding: 24px; text-align: center; font-size: 18px; color: var(--text);
+    background: linear-gradient(180deg, var(--bg-1), var(--bg-0));
+  }
+  .rotate p { margin: 0; }
+  .rotate__phone { width: 56px; height: 56px; color: var(--accent); animation: rotate-hint 2s ease-in-out infinite; }
+  .app .screen { visibility: hidden; }
+}
+@keyframes rotate-hint { 0%, 30% { transform: rotate(-90deg); } 60%, 100% { transform: rotate(0deg); } }
+
+/* ---------- Phones: the game fits the screen, nothing scrolls ----------
+   The app is exactly one screen tall. Each screen scrolls inside itself if it
+   must (rules), but the game screen is laid out to fit: the ten rows share the
+   space left over, and pegs/pins are sized from that space (container units). */
+@media (max-width: 760px), (max-height: 600px) {
+  html, body { height: 100%; overflow: hidden; }
+  body { min-height: 0; }
+  .app { height: 100dvh; min-height: 0; }
+  .screen { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .screen:has(> .game) { overflow: hidden; }
+
+  .game { height: 100%; min-height: 0; gap: 8px; }
+  .game__main { flex: 1; min-height: 0; }
+  .board { display: flex; flex-direction: column; min-height: 0; padding: 6px; border-radius: 18px; }
+  .secret { flex: none; padding: 4px 12px; margin-bottom: 4px; border-radius: 12px; }
+  .secret .peg { --size: 22px; font-size: 12px; }
+  .secret__pegs { gap: 8px; }
+
+  .rows {
+    flex: 1; min-height: 0; gap: 0;
+    display: grid; grid-template-rows: repeat(10, minmax(0, 1fr));
+    container-type: size;
+    --rh: 10cqh; /* one row's height */
+  }
+  .row { min-height: 0; padding: 0 10px; gap: 8px; border-radius: 10px; }
+  .row .slot { padding: 2px; }
+  .row .peg { --size: clamp(14px, calc(var(--rh) - 8px), 34px); }
+  .row .pins { grid-template-columns: repeat(2, var(--pin)); gap: 3px; --pin: clamp(5px, calc(var(--rh) / 2 - 5px), 10px); }
+  .row .pin { width: var(--pin); height: var(--pin); }
+  .row__num { font-size: 12px; }
+
+  .actionbar { position: static; padding: 0; }
+  .actionbar .btn { min-height: 48px; }
   .icon-btn__label { display: none; }
   .icon-btn { padding: 0 12px; }
   .turn-counter__num { font-size: 24px; }
-  .board { padding: 8px; border-radius: 20px; }
-  .secret { padding: 6px 12px; margin-bottom: 6px; }
-  .secret .peg { --size: 24px; }
-  .rows { gap: 2px; }
-  .row { padding: 2px 10px; }
-  .row .peg { --size: 26px; }
-  .palette { position: static; padding: 10px; border-radius: 20px; gap: 8px; }
+}
+
+/* Phones in portrait: board on top, compact palette under it */
+@media (max-width: 760px) {
+  .app { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right));
+         padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .game__main { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  .board { flex: 1; }
+  .game .topbar { max-width: none; }
+  .icon-btn { height: 38px; }
+
+  .palette { flex: none; position: static; padding: 8px; border-radius: 18px; gap: 0; container-type: inline-size; }
   .palette__hint, .legend { display: none; }
-  .palette__grid { grid-template-columns: repeat(var(--cols, 6), 1fr); gap: 6px; }
+  .palette__grid { grid-template-columns: repeat(var(--cols, 6), minmax(0, 1fr)); gap: 6px 4px; }
   .palette__grid--8 { --cols: 4; }
   .palette__grid--10 { --cols: 5; }
-  .swatch { gap: 4px; padding: 6px 4px; }
-  .swatch .peg { --size: 34px; }
-  .swatch__x { height: 22px; font-size: 11px; }
-  .game .topbar { max-width: none; }
+  /* swatch = the ball, with a small ✕ badge in its corner to rule the color out */
+  .swatch { position: relative; padding: 0; background: none; border: 0; }
+  .swatch__ball { width: 100%; min-height: 44px; display: grid; place-items: center; border-radius: 12px; } /* whole cell is the tap target */
+  .swatch__ball:hover:not(:disabled), .swatch__ball:active:not(:disabled) { transform: none; }
+  .swatch__ball:active:not(:disabled) .peg { transform: scale(0.9); }
+  .swatch .peg { --size: clamp(26px, calc(100cqi / var(--cols, 6) - 14px), 44px); }
+  .swatch--used { border: 0; }
+  .swatch__x {
+    position: absolute; top: 0; inset-inline-end: 0;
+    width: 20px; height: 20px; padding: 0; border-radius: 50%;
+    font-size: 10px; line-height: 1; background: #1a2045; border-color: rgba(255,255,255,.18);
+  }
+  .swatch__x::after { content: ''; position: absolute; inset: -6px; } /* bigger tap target */
+
   .options { gap: 8px; }
   .option { padding: 12px 6px; }
 }
-@media (max-width: 760px) and (max-height: 760px) {
-  .row .peg { --size: 22px; }
-  .slot { padding: 2px; }
+
+/* Short phones (e.g. iPhone SE with browser bars) */
+@media (max-width: 760px) and (max-height: 640px) {
+  .menu { gap: 28px; }
+  .game, .game__main { gap: 6px; }
+  .turn-counter__num { font-size: 20px; }
+  .actionbar .btn { min-height: 44px; }
+  .swatch .peg { --size: clamp(24px, calc(100cqi / var(--cols, 6) - 16px), 36px); }
+}
+
+/* Short, wide windows (desktop): two columns, palette scrolls if it must */
+@media (min-width: 761px) and (max-height: 600px) {
+  .game__main { grid-template-columns: minmax(0, 440px) minmax(0, 290px); grid-template-rows: minmax(0, 1fr); }
+  .board { height: 100%; }
+  .palette { max-height: 100%; overflow-y: auto; padding: 10px; gap: 8px; }
+  .palette__hint { display: none; }
+  .swatch .peg { --size: 30px; }
 }
